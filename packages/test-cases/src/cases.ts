@@ -192,6 +192,17 @@ export const GEOMETRY_CASES: GeometryCase[] = [
 </div>`,
   },
   {
+    label: "Baseline activity row",
+    description:
+      "An empty decorative dot keeps the text aligned to its baseline.",
+    tags: ["empty", "align"],
+    width: 320,
+    html: `<div style="display: flex; align-items: baseline; gap: 12px; font: 16px/24px sans-serif">
+  <span aria-hidden="true" data-expect="block" style="width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; background: #888"></span>
+  <p data-expect="lines" style="margin: 0; font: 12px/16px sans-serif">Alex updated the settings</p>
+</div>`,
+  },
+  {
     label: "Ignored table spacer",
     description:
       "Intentionally empty table cells retain their spacing when ignored.",
@@ -205,7 +216,8 @@ export const GEOMETRY_CASES: GeometryCase[] = [
   },
   {
     label: "Hints",
-    description: "`skullet-block` forces a block; `skullet-ignore` draws nothing.",
+    description:
+      "`skullet-block` forces a block; `skullet-ignore` draws nothing.",
     tags: ["hints"],
     width: 320,
     html: `<div style="display: flex; flex-direction: column; gap: 8px">
