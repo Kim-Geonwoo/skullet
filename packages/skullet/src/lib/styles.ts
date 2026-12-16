@@ -5,6 +5,7 @@ import {
   ATTR_COVERED,
   ATTR_GHOST,
   ATTR_INACTIVE,
+  ATTR_IGNORE,
   ATTR_LOADING,
   ATTR_OWN,
   ATTR_PANE,
@@ -81,7 +82,8 @@ skullet-reveal[loading]:not(:defined) {
   }
 
   /* A line to measure in empty text; content only, never a size, or a dot-sized span would grow round it */
-  :scope :is(${text}):empty:not(svg *)::before {
+  /* The inner :is() looks spare, but WebKit ignores a descendant selector straight inside :not() in @scope */
+  :scope :is(${text}):empty:not(:is(svg *, [${ATTR_IGNORE}], [${ATTR_IGNORE}] *))::before {
     content: "000000";
   }
 
