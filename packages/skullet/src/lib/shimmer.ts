@@ -9,6 +9,7 @@ const REFERENCE_WIDTH = 1280; // A shimmer's duration is one loop across this; a
 const MAX_BAND = 320; // The highlight's width, so it doesn't grow heavier on a wide screen
 const SPACING = 2.5; // bands follow each other this many band-widths apart, start to start — the gap between sweeps
 const PULSE_LOW = 0.45; // opacity at the bottom of a pulse
+const REAP_EVERY = 1000; // ms between checks for looping elements that have left the document
 
 const ANIMATIONS: readonly SkulletAnimation[] = [
   "shimmer",
@@ -81,15 +82,46 @@ function highlights(band: number) {
   };
 }
 
+// Browsers run an infinite animation after its element is removed, pinning the detached tree to the timeline
+const loops = new Map<Element, Animation>();
+let reaper: ReturnType<typeof setTimeout> | undefined;
+
+function reap() {
+  for (const [element, animation] of loops) {
+    if (element.isConnected) continue;
+    animation.cancel();
+    loops.delete(element);
+    // So a skeleton put back in the document is redrawn with its motion
+    element.closest(`[${ATTR_RECT}]`)?.removeAttribute("data-motion");
+  }
+  reaper = loops.size ? setTimeout(reap, REAP_EVERY) : undefined;
+}
+
+// On the document clock, until `element` leaves the document — a removal no wrapper can time, as bones shimmer through their fade-out
+function loop(
+  element: Element,
+  keyframes: Keyframe[],
+  options: KeyframeAnimationOptions,
+) {
+  const animation = element.animate(keyframes, {
+    ...options,
+    iterations: Infinity,
+  });
+  animation.startTime = 0;
+  loops.set(element, animation);
+  reaper ??= setTimeout(reap, REAP_EVERY);
+}
+
 function pulse(element: HTMLElement, duration: number) {
-  element.animate(
+  loop(
+    element,
     [
       { opacity: 1, easing: "ease-in-out" },
       { opacity: PULSE_LOW, easing: "ease-in-out" },
       { opacity: 1 },
     ],
-    { duration, iterations: Infinity },
-  ).startTime = 0;
+    { duration },
+  );
 }
 
 // The band sweeping `element`, and how far along the stream of them it sits
@@ -131,6 +163,7 @@ export function shimmer(
   motion: Motion = motionOf(element),
 ) {
   for (const animation of animationsOf(element)) animation.cancel();
+  loops.delete(element);
   element.style.backgroundImage = "";
   element.style.backgroundRepeat = "";
   if (isStill(element, motion)) return;
@@ -142,13 +175,14 @@ export function shimmer(
   element.style.backgroundImage = image;
   element.style.backgroundSize = `${tile}px 100%`;
   element.style.backgroundRepeat = "repeat-x";
-  element.animate(
+  loop(
+    element,
     [
       { backgroundPosition: `${-along}px 0` },
       { backgroundPosition: `${tile - along}px 0` },
     ],
-    { duration: tile * pace, iterations: Infinity },
-  ).startTime = 0;
+    { duration: tile * pace },
+  );
 }
 
 let shapes = 0;
@@ -162,6 +196,7 @@ function shimmerShape(
   motion: Motion,
 ) {
   for (const animation of animationsOf(element)) animation.cancel();
+  loops.delete(element);
   const id = `skullet-shape-${++shapes}`;
   const size = { width, height };
   const root = svgNode("svg", size);
@@ -211,13 +246,14 @@ function shimmerShape(
   drawn.append(light);
 
   const start = -(((along % tile) + tile) % tile);
-  light.animate(
+  loop(
+    light,
     [
       { transform: `translateX(${start}px)` },
       { transform: `translateX(${start + tile}px)` },
     ],
-    { duration: tile * pace, iterations: Infinity },
-  ).startTime = 0;
+    { duration: tile * pace },
+  );
 }
 
 /** ms per px of the band in `element`'s shimmer; null when it has no band. */
