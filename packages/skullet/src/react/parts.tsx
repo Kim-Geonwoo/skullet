@@ -90,6 +90,9 @@ const useServerRendered = () =>
     () => true,
   );
 
+export const loadingStatus = (label?: string) =>
+  label && <span {...{ [ATTR_STATUS]: "" }}>{label}</span>;
+
 type LoadingProps = {
   children: React.ReactNode;
   id?: string;
@@ -129,7 +132,7 @@ export const Loading = ({
   // Snapshot and bones are Ghost's to fill, never React's
   return (
     <>
-      {label && <span {...{ [ATTR_STATUS]: "" }}>{label}</span>}
+      {loadingStatus(label)}
       <div ref={ref} {...{ [ATTR_LOADING]: "" }} aria-hidden {...inert}>
         <div {...{ [ATTR_GHOST]: "" }}>{swapOwnSkeletons(children)}</div>
         <div {...{ [ATTR_SNAPSHOT]: "" }} />

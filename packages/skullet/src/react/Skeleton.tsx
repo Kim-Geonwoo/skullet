@@ -12,6 +12,7 @@ import {
 } from "../lib";
 import {
   Loading,
+  loadingStatus,
   Pane,
   Settled,
   Styles,
@@ -130,10 +131,12 @@ export function Skeleton<T>(props: SkeletonProps<T>) {
       data ?? (previous && previous.id === id ? previous.data : null);
     key = "skeleton";
     node = skeleton ? (
-      // Marked as drawing its own skeleton, so the reveal treats it as one
-      <div {...{ [ATTR_OWN]: "" }} aria-hidden>
-        {skeleton}
-      </div>
+      <>
+        {loadingStatus(label)}
+        <div {...{ [ATTR_OWN]: "" }} aria-hidden>
+          {skeleton}
+        </div>
+      </>
     ) : (
       <Loading
         id={id}

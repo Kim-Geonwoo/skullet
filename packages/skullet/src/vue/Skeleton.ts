@@ -69,6 +69,9 @@ export const SkeletonBox = defineComponent({
   },
 });
 
+const loadingStatus = (label?: string) =>
+  label ? h("span", { [ATTR_STATUS]: "" }, label) : null;
+
 export const Loading = defineComponent({
   name: "SkeletonLoading",
   props: {
@@ -101,7 +104,7 @@ export const Loading = defineComponent({
 
     // Snapshot and bones are Ghost's to fill, never Vue's
     return () => [
-      props.label ? h("span", { [ATTR_STATUS]: "" }, props.label) : null,
+      loadingStatus(props.label),
       h(
         "div",
         {
@@ -196,12 +199,14 @@ export const Skeleton = defineComponent({
           data ?? (previous && previous.id === props.id ? previous.data : null);
         key = "skeleton";
         content = slots.skeleton
-          ? // Marked as drawing its own skeleton, so the reveal treats it as one
-            h(
-              "div",
-              { [ATTR_OWN]: "", "aria-hidden": "true" },
-              slots.skeleton(),
-            )
+          ? [
+              loadingStatus(props.label),
+              h(
+                "div",
+                { [ATTR_OWN]: "", "aria-hidden": "true" },
+                slots.skeleton(),
+              ),
+            ]
           : h(
               Loading,
               {
